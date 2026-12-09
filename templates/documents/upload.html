@@ -1,0 +1,66 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Upload Document | LifeVault{% endblock %}
+
+{% block content %}
+
+<div class="auth-form-section">
+
+    <div class="auth-form">
+
+        <h2>Upload Document</h2>
+        <p>Keep your important documents safe in LifeVault.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <label>Document Title</label>
+            <input type="text"
+                   name="title"
+                   placeholder="Enter document title"
+                   required>
+
+            <label>Document Category</label>
+            <select name="category" required>
+
+                <option value="">Select Category</option>
+
+                {% for category in categories %}
+                    <option value="{{ category.id }}">
+                        {{ category.category_name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <label>Select Document</label>
+            <input type="file"
+                   name="file"
+                   accept=".pdf,.jpg,.jpeg,.png"
+                   required>
+
+            <button type="submit" class="auth-button">
+                Upload Document
+            </button>
+
+        </form>
+
+        <a href="{% url 'dashboard' %}" class="switch-auth">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
