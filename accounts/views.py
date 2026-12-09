@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse
-
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 
@@ -62,5 +63,43 @@ def register(request):
 
     return render(request, 'accounts/register.html')
 
+
 def login_view(request):
+
+    if request.method == 'POST':
+
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        # Authenticate user
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+
+            # Login user
+            login(request, user)
+
+            messages.success(request, "Welcome back to LifeVault!")
+
+            return redirect('dashboard')
+
+        else:
+            messages.error(request, "Invalid username or password.")
+
+            return redirect('login')
+
     return render(request, 'accounts/login.html')
+
+
+@login_required
+def logout_view(request):
+
+    logout(request)
+
+    messages.success(request, "You have logged out successfully.")
+
+    return redirect('login')
