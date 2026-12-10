@@ -5,13 +5,33 @@
 
 {% block content %}
 
-<div class="auth-form-section">
+<div class="upload-page">
 
-    <div class="auth-form">
+    <!-- Page Heading -->
+    <div class="upload-heading">
+        <span class="upload-label">YOUR PERSONAL VAULT</span>
+        <h1>Secure Your Documents</h1>
+        <p>
+            Store your important documents safely and keep everything
+            organized in one place.
+        </p>
+    </div>
 
-        <h2>Upload Document</h2>
-        <p>Keep your important documents safe in LifeVault.</p>
 
+    <!-- Upload Form -->
+    <div class="upload-container">
+
+        <div class="upload-form-header">
+            <div class="upload-icon">📁</div>
+
+            <div>
+                <h2>Upload New Document</h2>
+                <p>Add a document to your personal vault.</p>
+            </div>
+        </div>
+
+
+        <!-- Messages -->
         {% if messages %}
             {% for message in messages %}
                 <div class="message">
@@ -20,44 +40,110 @@
             {% endfor %}
         {% endif %}
 
-        <form method="POST" enctype="multipart/form-data">
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="document-upload-form">
 
             {% csrf_token %}
 
-            <label>Document Title</label>
-            <input type="text"
-                   name="title"
-                   placeholder="Enter document title"
-                   required>
+            <!-- Document Title -->
+            <div class="form-group">
 
-            <label>Document Category</label>
-            <select name="category" required>
+                <label for="title">Document Title</label>
 
-                <option value="">Select Category</option>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Aadhaar Card, Driving Licence"
+                    maxlength="200"
+                    required
+                >
 
-                {% for category in categories %}
-                    <option value="{{ category.id }}">
-                        {{ category.category_name }}
-                    </option>
-                {% endfor %}
+            </div>
 
-            </select>
 
-            <label>Select Document</label>
-            <input type="file"
-                   name="file"
-                   accept=".pdf,.jpg,.jpeg,.png"
-                   required>
+            <!-- Category -->
+            <div class="form-group">
 
-            <button type="submit" class="auth-button">
-                Upload Document
-            </button>
+                <label for="category">Document Category</label>
+
+                <select id="category" name="category" required>
+
+                    <option value="">Choose a category</option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category.id }}">
+                            {{ category.category_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- File Upload -->
+            <div class="form-group">
+
+                <label for="file">Choose Document</label>
+
+                <div class="file-upload-area">
+
+                    <div class="file-upload-icon">☁️</div>
+
+                    <p>Choose a file from your device</p>
+
+                    <input
+                        type="file"
+                        id="file"
+                        name="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        required
+                    >
+
+                    <small>
+                        Supported formats: PDF, JPG, JPEG, PNG
+                        <br>
+                        Maximum file size: 5 MB
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- Buttons -->
+            <div class="upload-actions">
+
+                <button type="submit" class="auth-button">
+                    Upload Document
+                </button>
+
+                <a href="{% url 'document_list' %}"
+                   class="cancel-upload">
+                    Cancel
+                </a>
+
+            </div>
 
         </form>
 
-        <a href="{% url 'dashboard' %}" class="switch-auth">
-            Back to Dashboard
-        </a>
+    </div>
+
+
+    <!-- Security Information -->
+    <div class="upload-security">
+
+        <span>🔒</span>
+
+        <p>
+            Your documents are stored under your account.
+            Only you can access your documents through LifeVault.
+        </p>
 
     </div>
 

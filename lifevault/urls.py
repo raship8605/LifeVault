@@ -24,6 +24,7 @@ urlpatterns = [
     path('', include('accounts.urls')),
     path('dashboard/', include('dashboard.urls')),
     path('documents/', include('documents.urls')),
+    
 
 ]
 

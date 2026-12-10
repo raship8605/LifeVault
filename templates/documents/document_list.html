@@ -1,0 +1,121 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Documents | LifeVault{% endblock %}
+
+{% block content %}
+
+<div class="documents-page">
+
+    <!-- Page Header -->
+    <div class="documents-header">
+
+        <div>
+            <h1>My Documents</h1>
+            <p>All your important documents in one secure place.</p>
+        </div>
+
+        <a href="{% url 'upload_document' %}" class="auth-button">
+            + Upload Document
+        </a>
+
+    </div>
+
+
+    <!-- Document List -->
+    {% if documents %}
+
+        <div class="document-list">
+
+            {% for document in documents %}
+
+                <div class="document-card">
+
+                    <!-- Document Icon -->
+                    <div class="document-icon">
+                        📄
+                    </div>
+
+
+                    <!-- Document Information -->
+                    <div class="document-info">
+
+                        <h3>{{ document.title }}</h3>
+
+                        <p>
+                            <strong>Category:</strong>
+
+                            {% if document.category %}
+                                {{ document.category.category_name }}
+                            {% else %}
+                                Uncategorized
+                            {% endif %}
+                        </p>
+
+                        <small>
+                            Uploaded on:
+                            {{ document.upload_date|date:"d M Y" }}
+                        </small>
+
+
+                        <!-- Document Actions -->
+                        <div class="document-actions">
+
+                            <a href="{% url 'document_detail' document.id %}"
+                               class="action-view">
+                                View Details
+                            </a>
+
+                            <a href="{% url 'download_document' document.id %}"
+                               class="action-download">
+                                Download
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'delete_document' document.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this document?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="action-delete">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    <!-- Empty Document Message -->
+    {% else %}
+
+        <div class="empty-documents">
+
+            <div class="empty-icon">📂</div>
+
+            <h2>No Documents Yet</h2>
+
+            <p>
+                Your digital vault is waiting.
+                Upload your first document to get started.
+            </p>
+
+            <a href="{% url 'upload_document' %}" class="auth-button">
+                Upload Your First Document
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
