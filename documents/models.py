@@ -35,3 +35,46 @@ class ExtractedData(models.Model):
 
     def __str__(self):
         return self.document.title
+
+
+
+class ExtractedData(models.Model):
+
+    document = models.OneToOneField(
+        Document,
+        on_delete=models.CASCADE
+    )
+
+    holder_name = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
+    email = models.EmailField(
+        blank=True,
+        null=True
+    )
+
+    phone = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
+
+    extracted_dates = models.JSONField(
+        default=list,
+        blank=True
+    )
+
+    issue_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    expiry_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    def __str__(self):
+        return self.document.title

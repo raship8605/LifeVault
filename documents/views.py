@@ -6,13 +6,15 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse
 from django.core.exceptions import ValidationError
-
-from .models import Document, Category
+from ai_engine.text_extractor import extract_document_information
+from .models import Document, Category, ExtractedData
 
 
 # ==========================================
 # 1. UPLOAD DOCUMENT
 # ==========================================
+
+
 
 @login_required
 def upload_document(request):
@@ -54,12 +56,32 @@ def upload_document(request):
         category = get_object_or_404(Category, id=category_id)
 
         # Save document
-        Document.objects.create(
+        document = Document.objects.create(
             user=request.user,
             category=category,
             title=title,
             file=uploaded_file
         )
+
+        # Extract information from PDF
+        if extension == '.pdf':
+
+            information = extract_document_information(
+                document.file.path
+            )
+
+            # Save extracted information in MySQL
+            ExtractedData.objects.update_or_create(
+                document=document,
+                defaults={
+                    'email': information.get('email'),
+                    'phone': information.get('phone'),
+                    'extracted_dates': information.get('dates', [])
+                }
+            )
+            print("Extracted data saved successfully!")
+
+            print("Extracted Information:", information)
 
         messages.success(
             request,
@@ -68,7 +90,6 @@ def upload_document(request):
 
         return redirect('document_list')
 
-    # Display categories
     categories = Category.objects.all()
 
     return render(
