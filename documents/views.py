@@ -16,6 +16,7 @@ from .models import Document, Category, ExtractedData
 
 
 
+
 @login_required
 def upload_document(request):
 
@@ -63,26 +64,31 @@ def upload_document(request):
             file=uploaded_file
         )
 
-        # Extract information from PDF
+        # Extract and save information from PDF
         if extension == '.pdf':
+
+            print("PDF extraction started...")
 
             information = extract_document_information(
                 document.file.path
             )
 
-            # Save extracted information in MySQL
-            ExtractedData.objects.update_or_create(
+            print("PDF extraction completed.")
+
+            extracted_data, created = ExtractedData.objects.update_or_create(
                 document=document,
                 defaults={
-                    'email': information.get('email'),
-                    'phone': information.get('phone'),
+                    'email': information.get('email') or '',
+                    'phone': information.get('phone') or '',
                     'extracted_dates': information.get('dates', [])
                 }
             )
-            print("Extracted data saved successfully!")
 
-            print("Extracted Information:", information)
+            print("Database record created:", created)
+            print("ExtractedData ID:", extracted_data.id)
+            print("Document ID:", document.id)
 
+        # Display success message
         messages.success(
             request,
             "Document uploaded successfully!"
@@ -90,6 +96,7 @@ def upload_document(request):
 
         return redirect('document_list')
 
+    # Display categories
     categories = Category.objects.all()
 
     return render(
@@ -97,6 +104,7 @@ def upload_document(request):
         'documents/upload.html',
         {'categories': categories}
     )
+
 
 
 # ==========================================
